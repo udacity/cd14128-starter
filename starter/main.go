@@ -15,7 +15,7 @@ import (
 // @title CMS Backend API
 // @version 1.0
 // @description This is a backend API for a Content Management System (CMS).
-// @host localhost:3000
+// @host localhost:8080
 // @BasePath /api/v1
 
 func main() {
@@ -54,7 +54,7 @@ func main() {
 	routes.InitializeRoutes(router, db)
 
 	// Run the server
-	port := getEnv("PORT", "3000")
+	port := getEnv("PORT", "8080")
 
 	if err := router.Run(":" + port); err != nil {
 		log.Fatalf("Failed to run server: %v", err)
