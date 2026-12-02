@@ -64,7 +64,7 @@ Before you begin, ensure you have the following installed:
     DB_PASSWORD=postgres
     DB_NAME=cms
     ENV=development
-    PORT=3000
+    PORT=8080
     ```
 
     Note: Ensure that the .env file is included in your .gitignore to prevent sensitive information from being committed to version control. Add `.env` to `.gitignore`.
@@ -144,27 +144,27 @@ Instructions:
 
 ### Step 2: Create Migrations for Models
 
-Files: `migrations/000001_create_media_table.up.sql`, `migrations/000001_create_media_table.down.sql`, `migrations/000002_create_posts_table.up.sql`, `migrations/000002_create_posts_table.down.sql`
+Files: `migrations/000002_create_media_table.up.sql`, `migrations/000002_create_media_table.down.sql`, `migrations/000003_create_posts_table.up.sql`, `migrations/000003_create_posts_table.down.sql`
 
 Task: Create migrations for `Media` and `Post` models.
 
 Instructions:
 
-1. Create the media table migration files:
-   - Create `migrations/000001_create_media_table.up.sql`:
+1. Complete the media table migration files:
+   - Complete `migrations/000002_create_media_table.up.sql`:
      - Define table with columns: id, url, type, created_at, updated_at
      - Add appropriate data types and constraints
      - Consider adding indexes for performance
-   - Create `migrations/000001_create_media_table.down.sql`:
+   - Complete `migrations/000002_create_media_table.down.sql`:
      - Include cleanup logic to remove the table
      - Drop any created indexes
 
-2. Create the posts table migration files:
-   - Create `migrations/000002_create_posts_table.up.sql`:
+2. Complete the posts table migration files:
+   - Complete `migrations/000003_create_posts_table.up.sql`:
      - Define posts table with columns: id, title, content, author, created_at, updated_at
      - Create post_media junction table for many-to-many relationship
      - Add foreign key constraints with cascade delete
-   - Create `migrations/000002_create_posts_table.down.sql`:
+   - Complete `migrations/000003_create_posts_table.down.sql`:
      - Drop tables in correct order (post_media before posts)
      - Ensure clean removal of all related objects
 
@@ -175,7 +175,7 @@ Instructions:
    - Consider adding indexes for frequently queried columns
    - Ensure down migrations can cleanly reverse all changes
 
-Example: See `/migrations/000001_create_pages_table.down.sql` and `/migrations/000002_create_media_table.down.sql` for a complete implementation.
+Example: See `migrations/000001_create_pages_table.up.sql` and `migrations/000001_create_pages_table.down.sql` for a complete implementation.
 
 ### Step 2: Run Initial Database Migrations
 Task: Apply the initial database schema to your PostgreSQL database.
@@ -310,17 +310,17 @@ go run main.go
 
 Test Endpoints Using cURL or Postman:
 
-The server listens on `PORT`. The Udacity workspace uses `3000`, which is also the application default when `PORT` is unset.
+The server listens on `PORT`, which defaults to `8080`. In the Udacity workspace, keep `8080`: the IDE already uses port `3000`.
 
 Example: Test the GetPosts endpoint.
 
 ```bash
-curl -X GET http://localhost:3000/api/v1/posts
+curl -X GET http://localhost:8080/api/v1/posts
 ```
 Create a New Post:
 
 ```bash
-curl -X POST http://localhost:3000/api/v1/posts \
+curl -X POST http://localhost:8080/api/v1/posts \
   -H "Content-Type: application/json" \
   -d '{"title": "First Post", "content": "This is the content of the first post.", "author": "Admin"}'
 ```
@@ -339,7 +339,7 @@ Unit tests verify the functionality of individual components, such as controller
 - Database interactions (using mocks)
 - Error handling
 
-Files: `tests/controllers/page_controller_test.go`
+Files: `controllers/page_controller_test.go`
 
 Task: Write unit tests for each CRUD operation in `page_controller.go`.
 
@@ -350,7 +350,7 @@ Instructions:
 Example: See `TestGetPages` function in `controllers/page_controller_test.go` for a complete implementation.
 
 ### Step 11: Write Unit Tests for Post Controller
-Files: `tests/controllers/post_controller_test.go`  
+Files: `controllers/post_controller_test.go`  
 
 Task: Write unit tests for each CRUD operation in `post_controller.go`.
 
@@ -359,7 +359,7 @@ Instructions:
 - Mock database calls to ensure tests are isolated from real data.
 
 ### Step 12: Write Unit Tests for Media Controller
-Files: `tests/controllers/media_controller_test.go`  
+Files: `controllers/media_controller_test.go`  
 
 Task: Write unit tests for each CRUD operation in `media_controller.go`.
 
@@ -386,7 +386,7 @@ go test ./controllers -cover
 
 Instructions:
 
-This command runs all unit tests in the tests/unit directory.
+This command runs all unit tests in the `controllers` package.
 Ensure your unit tests cover all CRUD operations and handle both success and error cases.
 Use `go test -cover` to check test coverage.
 
@@ -423,7 +423,7 @@ PGPASSWORD=postgres psql -h localhost -U postgres -c "DROP DATABASE IF EXISTS cm
 PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE cms_test;"
 ```
 
-#or using Makefile
+#or using Makefile (locally; the Udacity workspace has no `make`)
 
 ```bash
 make create-test-db
@@ -441,23 +441,20 @@ TEST_DB_PORT=5432
 
 Command:
 
-To run all tests, run the following command:
+To run all tests, run the following commands (`make test` runs the same two locally; the Udacity workspace has no `make`):
 
 ```bash
-make test
+go test ./... -v -short
+go test ./tests/integration/... -v
 ```
 
-To run only integration tests, run the following command:
+To run only integration tests, run the following command (`make test-integration` locally):
 
 ```bash
-make test-integration
+go test ./tests/integration/... -v
 ```
 
-To run integration tests with database setup, run the following command:
-
-```bash
-make test-integration-full
-```
+To run integration tests with database setup, create the test database (step 1 above), then run the integration tests (`make test-integration-full` locally does both).
 
 To run specific integration tests, run the following command:
 ```bash
@@ -469,7 +466,7 @@ Instructions:
 
 This command runs all integration tests, which test your application end-to-end.
 Ensure that the test database is clean before running tests to avoid data contamination.
-Use `make create-test-db` to set up the test database if needed.
+Use the `psql` commands in step 1 (or `make create-test-db` locally) to set up the test database if needed.
 
 ## Troubleshooting
 
